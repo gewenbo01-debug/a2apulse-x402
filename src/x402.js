@@ -101,7 +101,14 @@ export function buildPaymentRequiredBody({
               },
               required: ["method", method === "GET" ? "queryParams" : "body"],
             },
-            output: { type: "object" },
+            output: {
+              type: "object",
+              properties: {
+                type: { type: "string", const: "json" },
+                example: { type: "object" },
+              },
+              required: ["type"],
+            },
           },
           required: ["input", "output"],
         },

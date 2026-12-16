@@ -119,9 +119,10 @@ async function handlePaidX402Route({
 
   if (!paymentPayload) {
     const body = buildPaymentRequiredBody({ amountAtomic, resourceUrl, description, bazaarMeta });
-    const headerVal = buildCompactPaymentHeader({ amountAtomic, resourceUrl, description });
+    const encoded = encodeBase64Json(body);
     return sendJson(req, res, 402, body, {
-      "PAYMENT-REQUIRED": headerVal,
+      "PAYMENT-REQUIRED":
+        encoded.length <= 8192 ? encoded : buildCompactPaymentHeader({ amountAtomic, resourceUrl, description }),
     });
   }
 
