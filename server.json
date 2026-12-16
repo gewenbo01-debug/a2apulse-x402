@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gewenbo01-debug/a2apulse-x402",
+  "description": "Audit A2A Agent Cards, MCP server cards & x402 payTo wallets for spoofing and SSRF.",
+  "repository": {
+    "url": "https://github.com/gewenbo01-debug/a2apulse-x402",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "websiteUrl": "https://a2apulse.psyverse.fun",
+  "icons": [
+    {
+      "src": "https://a2apulse.psyverse.fun/icon.svg",
+      "mimeType": "image/svg+xml"
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://a2apulse.psyverse.fun/mcp"
+    }
+  ]
+}

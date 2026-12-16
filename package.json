@@ -1,0 +1,26 @@
+{
+  "name": "a2apulse-x402",
+  "version": "1.0.0",
+  "description": "Zero-API-key Google A2A Agent Card (/.well-known/agent-card.json), MCP server-card, & x402 cross-protocol security observatory, payTo spoofing detector, and card generator via Base USDC x402 & MCP.",
+  "type": "module",
+  "main": "server.js",
+  "bin": {
+    "a2apulse-x402": "bin/cli.mjs"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/verify.mjs"
+  },
+  "keywords": [
+    "a2a",
+    "agent-card",
+    "mcp",
+    "x402",
+    "agent-security",
+    "payto-verification",
+    "usdc",
+    "base",
+    "ai-agent"
+  ],
+  "license": "MIT"
+}
