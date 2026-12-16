@@ -217,26 +217,24 @@ export function buildOpenApiSpec(baseUrl = CANONICAL_URL) {
         name: "Psyverse",
         url: PAYMENT_PORTAL,
       },
+      "x-guidance":
+        "1. Try FREE GET /api/scan?url=https://agentic.market, POST /api/lint, or GET /api/sample/audit before spending USDC. 2. Paid x402 routes require EIP-3009 USDC on Base (eip155:8453) to 0x240C74A953Fc04Fe8cD713c68b53e94d9b449F8C via PAYMENT-SIGNATURE. 3. Unlock the $19 A2APulse Pre-Flight Kit ZIP via POST /api/verify-tx.",
     },
     servers: [{ url: baseUrl }],
-    "x-payment-info": {
-      protocols: ["x402"],
-      network: "eip155:8453",
-      asset: BASE_USDC_ADDRESS,
-      payTo: PAY_TO_ADDRESS,
-      pricingUrl: `${baseUrl}/.well-known/x402.json`,
-      paymentPortal: PAYMENT_PORTAL,
-    },
     paths: {
       "/api/health": {
         get: {
+          operationId: "getHealth",
           summary: "Service health & protocol metadata",
+          security: [],
           responses: { "200": { description: "Healthy" } },
         },
       },
       "/api/scan": {
         get: {
+          operationId: "scanAgentFree",
           summary: "Free live A2A + MCP + x402 preflight audit for any public HTTPS agent origin",
+          security: [],
           parameters: [
             { name: "url", in: "query", required: false, schema: { type: "string", default: DEFAULT_TARGET_URL } },
           ],
@@ -245,7 +243,9 @@ export function buildOpenApiSpec(baseUrl = CANONICAL_URL) {
       },
       "/api/sample/audit": {
         get: {
+          operationId: "sampleAudit",
           summary: "Free deterministic sample A2A cross-protocol audit",
+          security: [],
           responses: {
             "200": {
               description: "Sample audit JSON",
@@ -256,14 +256,11 @@ export function buildOpenApiSpec(baseUrl = CANONICAL_URL) {
       },
       "/api/a2a/audit": {
         get: {
+          operationId: "auditA2aX402",
           summary: "Paid live A2A Agent Card, MCP & x402 payTo spoofing audit ($0.004 Base USDC)",
           "x-payment-info": {
-            protocols: ["x402"],
-            network: "eip155:8453",
-            asset: BASE_USDC_ADDRESS,
-            priceUsd: "0.004",
-            amountAtomic: PRICING.auditAtomic,
-            payTo: PAY_TO_ADDRESS,
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.004", currency: "USD" },
           },
           parameters: [
             { name: "url", in: "query", required: false, schema: { type: "string", default: DEFAULT_TARGET_URL } },
@@ -277,32 +274,45 @@ export function buildOpenApiSpec(baseUrl = CANONICAL_URL) {
           },
         },
         post: {
+          operationId: "postAuditA2aX402",
           summary: "Paid live A2A cross-protocol audit via JSON body ($0.004 Base USDC)",
           "x-payment-info": {
-            protocols: ["x402"],
-            network: "eip155:8453",
-            asset: BASE_USDC_ADDRESS,
-            priceUsd: "0.004",
-            amountAtomic: PRICING.auditAtomic,
-            payTo: PAY_TO_ADDRESS,
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.004", currency: "USD" },
+          },
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    url: { type: "string", default: DEFAULT_TARGET_URL },
+                  },
+                },
+              },
+            },
           },
           responses: {
-            "200": { description: "Verified cross-protocol A2A audit" },
+            "200": {
+              description: "Verified cross-protocol A2A audit",
+              content: { "application/json": { example: getSampleAudit() } },
+            },
             "402": { description: "Payment Required (Base USDC x402)" },
           },
         },
       },
       "/api/a2a/card-lint": {
         get: {
+          operationId: "lintCardX402",
           summary: "Paid deterministic A2A Agent Card JSON linter & normalizer ($0.002 Base USDC)",
           "x-payment-info": {
-            protocols: ["x402"],
-            network: "eip155:8453",
-            asset: BASE_USDC_ADDRESS,
-            priceUsd: "0.002",
-            amountAtomic: PRICING.cardLintAtomic,
-            payTo: PAY_TO_ADDRESS,
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.002", currency: "USD" },
           },
+          parameters: [
+            { name: "card", in: "query", required: false, schema: { type: "string", default: "{}" } },
+          ],
           responses: {
             "200": {
               description: "Validated & normalized A2A Agent Card",
@@ -312,31 +322,41 @@ export function buildOpenApiSpec(baseUrl = CANONICAL_URL) {
           },
         },
         post: {
+          operationId: "postLintCardX402",
           summary: "Paid deterministic A2A Agent Card JSON linter & normalizer via POST ($0.002 Base USDC)",
           "x-payment-info": {
-            protocols: ["x402"],
-            network: "eip155:8453",
-            asset: BASE_USDC_ADDRESS,
-            priceUsd: "0.002",
-            amountAtomic: PRICING.cardLintAtomic,
-            payTo: PAY_TO_ADDRESS,
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.002", currency: "USD" },
+          },
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    card: { type: "object" },
+                  },
+                },
+              },
+            },
           },
           responses: {
-            "200": { description: "Validated & normalized A2A Agent Card" },
+            "200": {
+              description: "Validated & normalized A2A Agent Card",
+              content: { "application/json": { example: getSampleLint() } },
+            },
             "402": { description: "Payment Required (Base USDC x402)" },
           },
         },
       },
       "/api/a2a/trust-compare": {
         get: {
+          operationId: "compareTrustX402",
           summary: "Paid multi-agent A2A, MCP & x402 trust and latency benchmark ($0.005 Base USDC)",
           "x-payment-info": {
-            protocols: ["x402"],
-            network: "eip155:8453",
-            asset: BASE_USDC_ADDRESS,
-            priceUsd: "0.005",
-            amountAtomic: PRICING.compareAtomic,
-            payTo: PAY_TO_ADDRESS,
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.005", currency: "USD" },
           },
           parameters: [
             {
@@ -355,19 +375,40 @@ export function buildOpenApiSpec(baseUrl = CANONICAL_URL) {
           },
         },
         post: {
+          operationId: "postCompareTrustX402",
           summary: "Paid multi-agent comparison via JSON body ($0.005 Base USDC)",
           "x-payment-info": {
-            protocols: ["x402"],
-            network: "eip155:8453",
-            asset: BASE_USDC_ADDRESS,
-            priceUsd: "0.005",
-            amountAtomic: PRICING.compareAtomic,
-            payTo: PAY_TO_ADDRESS,
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.005", currency: "USD" },
+          },
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    urls: { type: "array", items: { type: "string" } },
+                  },
+                },
+              },
+            },
           },
           responses: {
-            "200": { description: "Ranked multi-agent preflight comparison" },
+            "200": {
+              description: "Ranked multi-agent preflight comparison",
+              content: { "application/json": { example: getSampleCompare() } },
+            },
             "402": { description: "Payment Required (Base USDC x402)" },
           },
+        },
+      },
+      "/mcp": {
+        post: {
+          operationId: "mcpEndpoint",
+          summary: "Streamable HTTP MCP server (6 read-only tools)",
+          security: [],
+          responses: { "200": { description: "JSON-RPC 2.0 MCP response" } },
         },
       },
     },
