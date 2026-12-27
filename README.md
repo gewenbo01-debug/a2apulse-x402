@@ -1,6 +1,8 @@
 # A2APulse x402 🛰️
 
 [![A2APulse x402 MCP connector](https://glama.ai/mcp/connectors/io.github.gewenbo01-debug/a2apulse-x402/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.gewenbo01-debug/a2apulse-x402)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gewenbo01-debug-a2apulse-x402-3025e8bb/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gewenbo01-debug-a2apulse-x402-3025e8bb)
+
 
 **Zero-API-key Google A2A Agent Card (`/.well-known/agent-card.json`), MCP Server Card (`/.well-known/mcp/server-card.json`), and x402 cross-protocol pre-flight security observatory & `payTo` wallet spoofing detector.**
 
